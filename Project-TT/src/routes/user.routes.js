@@ -1,21 +1,29 @@
 
 const express = require('express');
 const userController = require('../controllers/user.controller');
+
 const {
   authenticateToken,
-  requireAdmin
+  requireRole
 } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
-// Inicio de sesión: no requiere un token previo.
+// Login: acceso público.
 router.post('/login', userController.loginUser);
 
-// Registro: requiere autenticación y rol de administrador.
+// Perfil: requiere un token válido.
+router.get(
+  '/me',
+  authenticateToken,
+  userController.getCurrentUser
+);
+
+// Registro: solamente administradores.
 router.post(
   '/register',
   authenticateToken,
-  requireAdmin,
+  requireRole('admin'),
   userController.registerUser
 );
 
