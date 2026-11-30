@@ -5,6 +5,7 @@ const express = require('express');
 const helmet = require('helmet');
 const pool = require('./config/database');
 const userRoutes = require('./routes/user.routes');
+const taskRoutes = require('./routes/task.routes');
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(helmet());
 app.use(express.json());
 
 app.use('/api/users', userRoutes);
+app.use('/api/projects/:projectId/tasks', taskRoutes);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
