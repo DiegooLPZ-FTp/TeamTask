@@ -177,7 +177,39 @@ async function loginUser(req, res) {
   }
 }
 
+
+async function getCurrentUser(req, res) {
+  try {
+    const user = await userModel.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'Usuario no encontrado.'
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Perfil obtenido correctamente.',
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        created_at: user.created_at
+      }
+    });
+  } catch (error) {
+    console.error('Error al consultar perfil:', error.message);
+
+    return res.status(500).json({
+      message: 'Ocurrió un error al consultar el perfil.'
+    });
+  }
+}
+
+
 module.exports = {
   registerUser,
-  loginUser
+  loginUser,
+  getCurrentUser
 };
