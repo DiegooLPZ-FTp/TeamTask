@@ -6,7 +6,7 @@
   //   200 → { user: { id, name, email, role } }   (sesión en cookie httpOnly puesta por el servidor)
   //   400 → { error, fields?: { email?, password? } }
   //   401 → { error }
-  const LOGIN_ENDPOINT = '/api/auth/login';
+  const LOGIN_ENDPOINT = '/api/users/login';
   const REQUEST_TIMEOUT_MS = 10000;
 
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
