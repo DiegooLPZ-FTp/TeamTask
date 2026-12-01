@@ -77,9 +77,10 @@ jobs:
               "$DB_NAME"
           done
 
-      - name: Ejecutar pruebas de integracion
+            - name: Ejecutar pruebas de integracion
         run: |
           npx jest --runInBand \
+            --testMatch='**/tests/**/*.test.js' \
             --testPathIgnorePatterns=tests/e2e \
             --coverage \
             --collectCoverageFrom='src/**/*.js'
