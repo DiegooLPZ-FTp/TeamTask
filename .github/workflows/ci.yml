@@ -2,16 +2,10 @@ name: TeamTask CI
 
 on:
   push:
-    branches:
-      - main
-      - develop
-      - Parte-Cristopher-Medina
-      - 'feature/**'
+    branches: [main, develop, Parte-Cristopher-Medina, 'feature/**']
 
   pull_request:
-    branches:
-      - main
-      - develop
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -45,7 +39,7 @@ jobs:
           MYSQL_PASSWORD: ci_test_password
 
         ports:
-          - 3306:3306
+          - '3306:3306'
 
         options: >-
           --health-cmd="mysqladmin ping -h localhost"
@@ -71,13 +65,10 @@ jobs:
         run: |
           for file in db/createUsersTable.sql db/createProjectsAndMembersTables.sql; do
             sed -E '/^[[:space:]]*USE[[:space:]]+/Id' "$file" | mysql \
-              -h 127.0.0.1 \
-              -u "$DB_USER" \
-              -p"$DB_PASSWORD" \
-              "$DB_NAME"
+              -h 127.0.0.1 -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME"
           done
 
-            - name: Ejecutar pruebas de integracion
+      - name: Ejecutar pruebas de integracion
         run: |
           npx jest --runInBand \
             --testMatch='**/tests/**/*.test.js' \
@@ -90,7 +81,7 @@ jobs:
 
       - name: Iniciar servidor y ejecutar E2E
         run: |
-          npm start > server.log 2>&1 &
+          node src/server.js > server.log 2>&1 &
           SERVER_PID=$!
 
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
@@ -106,7 +97,7 @@ jobs:
 
           npx jest --runInBand --runTestsByPath tests/e2e/http.test.js
 
-          npx playwright test browser-tests/login.spec.cjs
+          npx playwright test browser-tests/login.spec.cjs --reporter=list
 
       - name: Guardar reporte de cobertura
         if: always()
