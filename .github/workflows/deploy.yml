@@ -1,0 +1,53 @@
+name: TeamTask CD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+
+    runs-on:
+      - self-hosted
+      - linux
+      - teamtask-production
+
+    environment: production
+
+    concurrency: teamtask-production
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar configuracion
+        working-directory: Project-TT
+        run: |
+          docker compose \
+            --env-file /etc/teamtask/production.env \
+            config --quiet
+
+      - name: Desplegar TeamTask
+        working-directory: Project-TT
+        run: |
+          docker compose \
+            --env-file /etc/teamtask/production.env \
+            up -d --build --wait
+
+      - name: Verificar disponibilidad
+        run: |
+          curl --fail \
+            --retry 10 \
+            --retry-delay 5 \
+            --retry-connrefused \
+            http://127.0.0.1:3000/api/health
+
+      - name: Verificar contenedores
+        working-directory: Project-TT
+        run: |
+          docker compose \
+            --env-file /etc/teamtask/production.env \
+            ps

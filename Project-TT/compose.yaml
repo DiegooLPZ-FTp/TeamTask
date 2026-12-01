@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/createUsersTable.sql:/docker-entrypoint-initdb.d/01-users.sql:ro
+      - ./db/createProjectsAndMembersTables.sql:/docker-entrypoint-initdb.d/02-projects.sql:ro
+
+    healthcheck:
+      test: [CMD-SHELL, 'mysql -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" -e "SELECT 1 FROM users LIMIT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+    restart: unless-stopped
+
+  app:
+    build: .
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

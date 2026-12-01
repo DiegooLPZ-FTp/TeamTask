@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const helmet = require('helmet');
+const path = require('node:path');
 const pool = require('./config/database');
 const userRoutes = require('./routes/user.routes');
 const taskRoutes = require('./routes/task.routes');
@@ -15,11 +16,27 @@ app.use(express.json());
 app.use('/api/users', userRoutes);
 app.use('/api/projects/:projectId/tasks', taskRoutes);
 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    service: 'TeamTask API'
-  });
+app.use(express.static(
+    path.join(__dirname, '../frontend')
+));
+
+app.get('/', (req, res) => {
+    res.redirect('/login.html');
+});
+
+app.get('/api/health', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        res.status(200).json({
+            status: 'ok',
+            service: 'TeamTask API'
+        });
+    } catch (error) {
+        res.status(503).json({
+            status: 'unavailable',
+            service: 'TeamTask API'
+        });
+    }
 });
 
 const PORT = process.env.PORT || 3000;

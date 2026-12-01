@@ -1,0 +1,116 @@
+name: TeamTask CI
+
+on:
+  push:
+    branches: [main, develop, Parte-Cristopher-Medina, 'feature/**']
+
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-TT
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: teamtask_test
+      DB_PASSWORD: ci_test_password
+      DB_NAME: teamtask_test
+      JWT_SECRET: ci_test_secret_not_for_production
+
+    services:
+      mysql:
+        image: mysql:8.4
+
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: teamtask_test
+          MYSQL_USER: teamtask_test
+          MYSQL_PASSWORD: ci_test_password
+
+        ports:
+          - '3306:3306'
+
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Project-TT/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar tablas de MySQL
+        run: |
+          for file in db/createUsersTable.sql db/createProjectsAndMembersTables.sql; do
+            sed -E '/^[[:space:]]*USE[[:space:]]+/Id' "$file" | mysql \
+              -h 127.0.0.1 -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME"
+          done
+
+      - name: Ejecutar pruebas de integracion
+        run: |
+          npx jest --runInBand \
+            --testMatch='**/tests/**/*.test.js' \
+            --testPathIgnorePatterns=tests/e2e \
+            --coverage \
+            --collectCoverageFrom='src/**/*.js'
+
+      - name: Instalar navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Iniciar servidor y ejecutar E2E
+        run: |
+          node src/server.js > server.log 2>&1 &
+          SERVER_PID=$!
+
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000/api/health; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:3000/api/health
+
+          npx jest --runInBand --runTestsByPath tests/e2e/http.test.js
+
+          npx playwright test browser-tests/login.spec.cjs --reporter=list
+
+      - name: Guardar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: Project-TT/coverage/
+
+      - name: Guardar resultados E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            Project-TT/test-results/
+            Project-TT/server.log
