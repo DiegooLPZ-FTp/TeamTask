@@ -19,6 +19,13 @@ const mockDb = {
 
 jest.mock('../src/config/database', () => ({}));
 
+jest.mock('../src/models/user.model', () => ({
+    findById: jest.fn(async (id) => {
+        return Object.values(USERS)
+            .find(user => user.id === id) || null;
+    })
+}));
+
 jest.mock('../src/models/task.model', () => {
   const clone = (row) => (row ? { ...row } : null);
 
