@@ -5,8 +5,26 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "test:e2e": "jest --runInBand --config jest.e2e.config.js",
+    "test:browser": "playwright test",
+    "seed:e2e": "node scripts/seedE2E.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/tests/**/*.test.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/tests/e2e/"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/createAdmin.js"
+    ]
   },
   "keywords": [],
   "author": "",
@@ -16,13 +34,15 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
-    "supertest": "^7.3.1"
+    "supertest": "^7.3.2"
   }
 }
