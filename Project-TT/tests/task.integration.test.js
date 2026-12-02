@@ -263,6 +263,18 @@ describe('Tareas', () => {
     expect(done.body.task.status).toBe('Completada');
   });
 
+  test('cada usuario ve sólo sus tareas asignadas en /api/tasks/mine', async () => {
+    const asMember = await request(app).get('/api/tasks/mine').set(auth('member'));
+    const asOutsider = await request(app).get('/api/tasks/mine').set(auth('outsider'));
+    const anonymous = await request(app).get('/api/tasks/mine');
+
+    expect(asMember.status).toBe(200);
+    expect(asMember.body.tasks.map((t) => t.id)).toEqual([taskId]);
+    expect(asMember.body.tasks[0].project_name).toBe('Proyecto de integración de tareas');
+    expect(asOutsider.body.tasks).toEqual([]);
+    expect(anonymous.status).toBe(401);
+  });
+
   test('no permite acortar el proyecto dejando tareas fuera del periodo', async () => {
     const res = await request(app)
       .put(`/api/projects/${projectId}`)

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel | TeamTask</title>
+  <title>Inicio | TeamTask</title>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -11,6 +11,7 @@
     <div class="brand">
       <img src="assets/logo.jpeg" alt="" class="brand-logo">
       <span>TeamTask</span>
+      <button type="button" id="homeBtn" class="btn btn-ghost nav-home">Inicio</button>
     </div>
     <div class="session">
       <span id="currentUser" class="session-user"></span>
@@ -61,9 +62,36 @@
     </aside>
 
     <section class="content">
-      <div id="noSelection" class="panel empty-state">
-        <h2>Selecciona un proyecto</h2>
-        <p class="muted">Elige un proyecto de la lista para ver sus integrantes y tareas.</p>
+      <div id="homeView">
+        <section class="panel welcome">
+          <h1 id="welcomeTitle">Hola</h1>
+          <p class="muted" id="welcomeText">Este es el resumen de tu trabajo en TeamTask.</p>
+        </section>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-value" id="statProjects">0</span>
+            <span class="stat-label">Proyectos</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statAssigned">0</span>
+            <span class="stat-label">Tareas asignadas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statOpen">0</span>
+            <span class="stat-label">Por hacer</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statDone">0</span>
+            <span class="stat-label">Completadas</span>
+          </div>
+        </div>
+
+        <section class="panel">
+          <h2>Mis tareas</h2>
+          <ul id="myTasks" class="my-tasks"></ul>
+          <p id="emptyMyTasks" class="muted" hidden>No tienes tareas asignadas. Elige un proyecto de la lista para ver su trabajo.</p>
+        </section>
       </div>
 
       <div id="projectDetail" hidden>

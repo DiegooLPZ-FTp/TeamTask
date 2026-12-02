@@ -115,6 +115,54 @@
   $('registerPanel').hidden = user.role !== 'admin';
   $('projectStart').value = todayISO(0);
   $('projectEnd').value = todayISO(30);
+  $('welcomeTitle').textContent = 'Hola, ' + user.name.split(' ')[0];
+  $('homeBtn').addEventListener('click', () => {
+    showHome().catch((err) => notify(err.message, true));
+  });
+
+  // ---- Inicio -------------------------------------------------------------
+
+  // Pantalla de inicio: resumen y tareas asignadas al usuario.
+  async function showHome() {
+    current = null;
+    $('projectDetail').hidden = true;
+    $('homeView').hidden = false;
+    document.querySelectorAll('.project-item').forEach((item) => {
+      item.classList.remove('is-active');
+    });
+
+    const { tasks } = await api('/api/tasks/mine');
+    const done = tasks.filter((t) => t.status === 'Completada').length;
+
+    $('statAssigned').textContent = String(tasks.length);
+    $('statOpen').textContent = String(tasks.length - done);
+    $('statDone').textContent = String(done);
+
+    const list = $('myTasks');
+    list.replaceChildren();
+    $('emptyMyTasks').hidden = tasks.length > 0;
+
+    tasks.forEach((task) => {
+      const item = el('button', {
+        type: 'button',
+        class: 'my-task' + (task.status === 'Completada' ? ' is-done' : ''),
+        dataset: { taskId: String(task.id) }
+      }, [
+        el('span', { class: 'my-task-main' }, [
+          el('strong', { text: task.name }),
+          el('span', { class: 'muted small', text: task.project_name + ' · vence ' + task.deadline })
+        ]),
+        el('span', { class: 'my-task-tags' }, [
+          el('span', { class: 'badge priority-' + task.priority.toLowerCase(), text: task.priority }),
+          el('span', { class: 'badge', text: task.status })
+        ])
+      ]);
+      item.addEventListener('click', () => {
+        openProject(task.project_id).catch((err) => notify(err.message, true));
+      });
+      list.appendChild(el('li', {}, [item]));
+    });
+  }
 
   // ---- Proyectos ----------------------------------------------------------
 
@@ -123,6 +171,7 @@
     const list = $('projectList');
     list.replaceChildren();
     $('emptyProjects').hidden = projects.length > 0;
+    $('statProjects').textContent = String(projects.length);
 
     projects.forEach((project) => {
       const button = el('button', {
@@ -154,7 +203,7 @@
     });
 
     const { project, members, permissions } = detail;
-    $('noSelection').hidden = true;
+    $('homeView').hidden = true;
     $('projectDetail').hidden = false;
     $('detailName').textContent = project.name;
     $('detailDescription').textContent = project.description || '';
@@ -345,5 +394,7 @@
 
   // ---- Inicio -------------------------------------------------------------
 
-  loadProjects().catch((err) => notify(err.message, true));
+  loadProjects()
+    .then(showHome)
+    .catch((err) => notify(err.message, true));
 })();

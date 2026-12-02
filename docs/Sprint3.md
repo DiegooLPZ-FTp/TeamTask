@@ -8,10 +8,10 @@ Este documento relaciona cada criterio del Sprint 3 con la evidencia concreta en
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
-| Funcionalidades integradas | ✅ | Login → panel (`frontend/app.html`) → proyectos → integrantes → tareas → asignación → cambio de estado → historial, todo sobre la misma API y la misma base MySQL |
+| Funcionalidades integradas | ✅ | Página principal (`frontend/index.html`) → login → pantalla de inicio con resumen y "Mis tareas" (`frontend/app.html`) → proyectos → integrantes → tareas → asignación → cambio de estado → historial, todo sobre la misma API y la misma base MySQL |
 | Autenticación y autorización | ✅ | JWT en `/api/users/login`, middleware `auth.middleware.js` (roles) y `projectAuth.middleware.js` + `task.controller.js` (permisos por proyecto) |
-| Pruebas de integración | ✅ | 5 suites / 78 pruebas en `Project-TT/tests/*.test.js` |
-| Pruebas E2E | ✅ | 5 pruebas HTTP (`tests/e2e/http.test.js`) + 5 pruebas en navegador con Playwright (`browser-tests/`) |
+| Pruebas de integración | ✅ | 5 suites / 79 pruebas en `Project-TT/tests/*.test.js` |
+| Pruebas E2E | ✅ | 5 pruebas HTTP (`tests/e2e/http.test.js`) + 8 pruebas en navegador con Playwright (`browser-tests/`) |
 | Infraestructura configurada | ✅ | `Dockerfile` multi-etapa, `compose.yaml` (app + MySQL 8.4 con volumen y healthcheck), `Caddyfile` (HTTPS) |
 | CI/CD funcional | ✅ | `.github/workflows/ci.yml` (pruebas en cada push/PR) y `.github/workflows/deploy.yml` (despliegue en `main` tras CI exitoso) |
 
@@ -44,6 +44,7 @@ Este documento relaciona cada criterio del Sprint 3 con la evidencia concreta en
 | GET | `/api/projects/:projectId/tasks/:taskId` | Participantes del proyecto |
 | PATCH | `/api/projects/:projectId/tasks/:taskId/assign` | Líder del proyecto o `admin` |
 | PATCH | `/api/projects/:projectId/tasks/:taskId/status` | Líder o integrante asignado |
+| GET | `/api/tasks/mine` | Usuario autenticado (sólo sus tareas asignadas, para la pantalla de inicio) |
 
 ## Autenticación, autorización y seguridad
 
@@ -66,13 +67,14 @@ Este documento relaciona cada criterio del Sprint 3 con la evidencia concreta en
 |---|---|---|---|
 | Integración (MySQL real) | `tests/auth.integration.test.js` | 9 | Registro sólo por admin, validaciones, bcrypt, duplicados, JSON inválido, 404, helmet, límite de login (429) |
 | Integración (MySQL real) | `tests/project.integration.test.js` | 7 | Crear proyecto, fechas incoherentes, agregar integrante, duplicados, permisos del líder, consulta sólo para participantes |
-| Integración (MySQL real) | `tests/task.integration.test.js` | 17 | Flujo login → proyecto → integrante → tarea → asignación → estados → historial; tokens expirados/falsificados; aislamiento entre proyectos; no acortar el proyecto con tareas fuera de rango (409) |
+| Integración (MySQL real) | `tests/task.integration.test.js` | 18 | Flujo login → proyecto → integrante → tarea → asignación → estados → historial; tokens expirados/falsificados; aislamiento entre proyectos; no acortar el proyecto con tareas fuera de rango (409); `/api/tasks/mine` sólo devuelve las tareas propias |
 | Integración (MySQL real) | `tests/health.integration.test.js` | 3 | Salud del servicio, frontend disponible, registro protegido |
 | Integración (capa de datos simulada) | `tests/task.routes.test.js` | 42 | Reglas del módulo de tareas: validaciones, transiciones de estado, permisos, rollback |
-| **Total integración** | 5 suites | **78** | |
+| **Total integración** | 5 suites | **79** | |
 | E2E por HTTP | `tests/e2e/http.test.js` | 5 | Servidor levantado: salud, login fallido y correcto, recurso protegido con/sin token |
 | E2E en navegador | `browser-tests/login.spec.cjs` | 3 | Formulario de login, credenciales incorrectas, redirección sin sesión |
-| E2E en navegador | `browser-tests/flujo-tareas.spec.cjs` | 2 | El líder crea proyecto, agrega integrante, crea y asigna tarea; el integrante cambia el estado |
+| E2E en navegador | `browser-tests/flujo-tareas.spec.cjs` | 2 | El líder crea proyecto, agrega integrante, crea y asigna tarea; el integrante ve la tarea en su inicio y cambia el estado |
+| E2E en navegador | `browser-tests/landing.spec.cjs` | 3 | Página principal en `/`, botón → login → pantalla de inicio, enlace de regreso desde el login |
 
 Cómo ejecutarlas: ver [README](../README.md#pruebas) y [DEVOPS.md](../Project-TT/DEVOPS.md).
 
