@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TeamTask: organiza proyectos, asigna tareas y da seguimiento al trabajo de tu equipo en un solo lugar.">
+  <title>TeamTask | Gestión de proyectos y tareas en equipo</title>
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+  <header class="nav" id="top">
+    <a href="#top" class="brand" aria-label="TeamTask, inicio">
+      <img src="assets/logo.jpeg" alt="" class="brand-logo">
+      <span>TeamTask</span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#funciones">Funciones</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#roles">Roles</a>
+    </nav>
+    <a href="/login.html" class="btn btn-primary" id="navCta">Iniciar sesión</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Gestión de proyectos para equipos</p>
+        <h1>Organiza el trabajo de tu equipo y sabe <span class="accent">quién hace qué</span>.</h1>
+        <p class="lead">
+          Crea proyectos, invita a tu equipo, asigna tareas con prioridad y fecha límite,
+          y sigue su avance hasta completarlas. Todo con un historial de cada cambio.
+        </p>
+        <div class="hero-actions">
+          <a href="/login.html" class="btn btn-primary btn-lg" id="heroCta">Iniciar sesión</a>
+          <a href="#como-funciona" class="btn btn-ghost btn-lg">Ver cómo funciona</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mock">
+          <div class="mock-head">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="mock-title">Proyecto: Lanzamiento v1</span>
+          </div>
+          <div class="mock-board">
+            <div class="mock-col">
+              <p class="mock-col-title">Pendiente</p>
+              <div class="mock-card"><span class="tag tag-alta">Alta</span><p>Diseñar base de datos</p><small>Vence 12 dic</small></div>
+              <div class="mock-card"><span class="tag tag-media">Media</span><p>Pruebas E2E</p><small>Vence 15 dic</small></div>
+            </div>
+            <div class="mock-col">
+              <p class="mock-col-title">En progreso</p>
+              <div class="mock-card"><span class="tag tag-critica">Crítica</span><p>Login con JWT</p><small>Ana · 60%</small></div>
+            </div>
+            <div class="mock-col">
+              <p class="mock-col-title">Completada</p>
+              <div class="mock-card done"><span class="tag tag-baja">Baja</span><p>Configurar CI</p><small>✓ Listo</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="funciones">
+      <h2>Todo lo que tu equipo necesita</h2>
+      <p class="section-lead">Funciones pensadas para equipos pequeños que quieren orden sin complicarse.</p>
+      <div class="features">
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          </div>
+          <h3>Proyectos</h3>
+          <p>Define nombre, descripción y periodo. Cada proyecto tiene un líder responsable.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 11a3 3 0 1 0 0-6"/><path d="M21 20a6 6 0 0 0-4-5.6"/></svg>
+          </div>
+          <h3>Integrantes</h3>
+          <p>Agrega a tu equipo por correo e indica la disponibilidad de cada persona.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+          </div>
+          <h3>Tareas</h3>
+          <p>Prioridad, complejidad y fecha límite. Asígnalas y sigue su estado: pendiente, en progreso, bloqueada o completada.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <h3>Historial</h3>
+          <p>Cada creación, asignación y cambio de estado queda registrado con quién y cuándo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="como-funciona">
+      <h2>Cómo funciona</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num">1</span>
+          <h3>Crea tu proyecto</h3>
+          <p>El líder define el objetivo y las fechas de inicio y fin.</p>
+        </li>
+        <li class="step">
+          <span class="step-num">2</span>
+          <h3>Suma a tu equipo</h3>
+          <p>Agrega integrantes con su correo; cada quien ve sólo sus proyectos.</p>
+        </li>
+        <li class="step">
+          <span class="step-num">3</span>
+          <h3>Asigna y da seguimiento</h3>
+          <p>Reparte tareas y mira cómo avanzan desde tu pantalla de inicio.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="roles">
+      <h2>Un rol para cada persona</h2>
+      <div class="roles">
+        <article class="role">
+          <h3>Administrador</h3>
+          <p>Registra usuarios, asigna roles y puede gestionar cualquier proyecto.</p>
+        </article>
+        <article class="role role-featured">
+          <h3>Líder</h3>
+          <p>Crea proyectos, agrega integrantes, crea y asigna tareas.</p>
+        </article>
+        <article class="role">
+          <h3>Integrante</h3>
+          <p>Ve sus proyectos y actualiza el estado de las tareas que tiene asignadas.</p>
+        </article>
+      </div>
+      <p class="security">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/></svg>
+        Contraseñas cifradas, sesiones con token y permisos verificados en el servidor en cada acción.
+      </p>
+    </section>
+
+    <section class="cta">
+      <h2>¿Listo para organizar a tu equipo?</h2>
+      <p>Inicia sesión con la cuenta que te dio tu administrador.</p>
+      <a href="/login.html" class="btn btn-light btn-lg" id="finalCta">Iniciar sesión</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand">
+      <img src="assets/logo.jpeg" alt="" class="brand-logo">
+      <span>TeamTask</span>
+    </div>
+    <p class="muted">Proyecto académico · Universidad Autónoma de Aguascalientes</p>
+    <p class="muted small">Jose Alexander de la Rosa · Alvaro Gael Garcia Ramirez · Diego Alberto Lopez Montes · Cristopher Mauricio Cuevas Medina</p>
+  </footer>
+
+  <script src="js/landing.js"></script>
+</body>
+</html>
