@@ -3,12 +3,24 @@ name: TeamTask CD
 on:
   workflow_dispatch:
 
+  # Despliegue automático cuando el CI termina correctamente en main.
+  workflow_run:
+    workflows: [TeamTask CI]
+    types: [completed]
+    branches: [main]
+
 permissions:
   contents: read
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event == 'push')
 
     runs-on:
       - self-hosted
@@ -22,6 +34,9 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+        with:
+          # En workflow_run se despliega exactamente el commit que pasó el CI.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Verificar configuracion
         working-directory: Project-TT

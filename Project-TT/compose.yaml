@@ -9,11 +9,14 @@ services:
 
     volumes:
       - mysql_data:/var/lib/mysql
+      # Se ejecutan en orden alfabético sólo la primera vez (volumen vacío).
       - ./db/createUsersTable.sql:/docker-entrypoint-initdb.d/01-users.sql:ro
       - ./db/createProjectsAndMembersTables.sql:/docker-entrypoint-initdb.d/02-projects.sql:ro
+      - ./db/createTasksTable.sql:/docker-entrypoint-initdb.d/03-tasks.sql:ro
+      - ./db/createHistoryTable.sql:/docker-entrypoint-initdb.d/04-history.sql:ro
 
     healthcheck:
-      test: [CMD-SHELL, 'mysql -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" -e "SELECT 1 FROM users LIMIT 1"']
+      test: [CMD-SHELL, 'mysql -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" -e "SELECT 1 FROM history LIMIT 1"']
       interval: 5s
       timeout: 5s
       retries: 30
@@ -21,7 +24,9 @@ services:
     restart: unless-stopped
 
   app:
-    build: .
+    build:
+      context: .
+      target: production
 
     environment:
       NODE_ENV: production
@@ -32,6 +37,9 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-10}
+      # Caddy funciona como proxy inverso delante de la aplicación.
+      TRUST_PROXY: ${TRUST_PROXY:-true}
 
     depends_on:
       db:
@@ -39,6 +47,13 @@ services:
 
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
+
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
 
     restart: unless-stopped
 
