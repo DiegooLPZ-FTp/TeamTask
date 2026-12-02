@@ -28,11 +28,11 @@ Requisitos: Node.js 22 y MySQL 8.4 (o Docker, ver [DEVOPS.md](Project-TT/DEVOPS.
 1. Crear la base de datos y las tablas **en este orden** (desde `Project-TT`):
 
    ```bash
-   mysql -u root -p < db/createDB.sql
-   mysql -u root -p < db/createUsersTable.sql
-   mysql -u root -p < db/createProjectsAndMembersTables.sql
-   mysql -u root -p < db/createTasksTable.sql
-   mysql -u root -p < db/createHistoryTable.sql
+   mysql --default-character-set=utf8mb4 -u root -p < db/createDB.sql
+   mysql --default-character-set=utf8mb4 -u root -p < db/createUsersTable.sql
+   mysql --default-character-set=utf8mb4 -u root -p < db/createProjectsAndMembersTables.sql
+   mysql --default-character-set=utf8mb4 -u root -p < db/createTasksTable.sql
+   mysql --default-character-set=utf8mb4 -u root -p < db/createHistoryTable.sql
    ```
 
 2. Copiar `.env.example` a `.env` y llenar los datos de MySQL y un `JWT_SECRET` largo y aleatorio. El archivo `.env` nunca se sube a GitHub.
@@ -42,11 +42,25 @@ Requisitos: Node.js 22 y MySQL 8.4 (o Docker, ver [DEVOPS.md](Project-TT/DEVOPS.
    ```bash
    cd Project-TT
    npm ci
-   node src/createAdmin.js   # crea el primer administrador (sólo si no hay usuarios)
+   npm run seed:demo         # carga los usuarios y el proyecto de demostración
    npm start
    ```
 
-4. Abrir <http://localhost:3000> (página principal) y entrar con "Iniciar sesión". El administrador puede registrar líderes e integrantes desde el panel.
+4. Abrir <http://localhost:3000> (página principal) y entrar con "Iniciar sesión".
+
+### Usuarios de demostración
+
+`npm run seed:demo` crea estos usuarios (todos con la misma contraseña) y un proyecto de ejemplo con tareas:
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@teamtask.local` | `TeamTask-697e4149` |
+| Líder | `lider@teamtask.local` | `TeamTask-697e4149` |
+| Integrante | `integrante@teamtask.local` | `TeamTask-697e4149` |
+
+> ⚠️ Estas credenciales son públicas: sólo sirven para desarrollo y para la evaluación. El script se niega a correr con `NODE_ENV=production`; en producción el primer administrador se crea con `node src/createAdmin.js` y una contraseña propia.
+
+Si prefieres empezar sin datos demo, usa `node src/createAdmin.js` para crear el primer administrador (sólo funciona si no hay usuarios). Desde el panel, el administrador registra líderes e integrantes.
 
 ## Pruebas
 
