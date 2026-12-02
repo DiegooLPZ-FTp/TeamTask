@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS tasks (
     CONSTRAINT chk_tasks_status
         CHECK (status IN ('Pendiente', 'En progreso', 'Bloqueada', 'Completada')),
     CONSTRAINT chk_tasks_priority
-        CHECK (priority IN ('Baja', 'Media', 'Alta', 'Crítica')),
+        -- 'Crítica' se escribe en hexadecimal (UTF-8) para que el cliente mysql
+        -- de Windows no corrompa el acento al cargar el script.
+        CHECK (priority IN ('Baja', 'Media', 'Alta', _utf8mb4 X'4372C3AD74696361')),
     CONSTRAINT chk_tasks_complexity
         CHECK (complexity BETWEEN 1 AND 10),
     CONSTRAINT chk_tasks_blocked_reason
