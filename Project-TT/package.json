@@ -9,6 +9,7 @@
     "test:e2e": "jest --runInBand --config jest.e2e.config.js",
     "test:browser": "playwright test",
     "seed:e2e": "node scripts/seedE2E.js",
+    "seed:demo": "node scripts/seedDemo.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
   },
