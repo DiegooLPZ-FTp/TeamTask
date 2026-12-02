@@ -8,6 +8,8 @@ const pool = require('./config/database');
 const userRoutes = require('./routes/user.routes');
 const projectRoutes = require('./routes/project.routes');
 const taskRoutes = require('./routes/task.routes');
+const taskController = require('./controllers/task.controller');
+const { authenticateToken } = require('./middleware/auth.middleware');
 
 const app = express();
 
@@ -28,6 +30,7 @@ app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/users', userRoutes);
+app.get('/api/tasks/mine', authenticateToken, taskController.listMyTasks);
 app.use('/api/projects/:projectId/tasks', taskRoutes);
 app.use('/api/projects', projectRoutes);
 
@@ -54,10 +57,6 @@ app.use('/api', (req, res) => {
 app.use(express.static(
   path.join(__dirname, '../frontend')
 ));
-
-app.get('/', (req, res) => {
-  res.redirect('/login.html');
-});
 
 // Errores no controlados (por ejemplo, JSON mal formado): respuesta JSON
 // sin detalles internos.

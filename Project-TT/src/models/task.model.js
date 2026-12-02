@@ -91,6 +91,22 @@ async function findByProject(projectId, db = pool) {
   return rows;
 }
 
+// Tareas asignadas a un usuario en todos sus proyectos, con el nombre
+// del proyecto. Las completadas van al final.
+async function findAssignedToUser(userId, db = pool) {
+  const [rows] = await db.execute(
+    `SELECT ${TASK_COLUMNS}, p.name AS project_name
+     FROM tasks t
+     JOIN project_members pm ON pm.id = t.assigned_to
+     JOIN projects p ON p.id = t.project_id
+     WHERE pm.user_id = ?
+     ORDER BY (t.status = 'Completada') ASC, t.deadline ASC, t.id ASC`,
+    [userId]
+  );
+
+  return rows;
+}
+
 async function createTask(
   { projectId, name, description, priority, complexity, deadline, createdBy },
   db = pool
@@ -143,6 +159,7 @@ module.exports = {
   findMemberByUser,
   findByIdInProject,
   findByProject,
+  findAssignedToUser,
   createTask,
   assignTask,
   updateStatus

@@ -163,6 +163,18 @@ async function listTasks(req, res) {
   }
 }
 
+// GET /api/tasks/mine: tareas asignadas al usuario autenticado
+// (pantalla de inicio).
+async function listMyTasks(req, res) {
+  try {
+    const tasks = await taskModel.findAssignedToUser(req.user.id);
+
+    return res.status(200).json({ tasks });
+  } catch (error) {
+    return serverError(res, 'consultar tus tareas', error);
+  }
+}
+
 function getTask(req, res) {
   return res.status(200).json({ task: req.task });
 }
@@ -336,6 +348,7 @@ module.exports = {
   loadTask,
   createTask,
   listTasks,
+  listMyTasks,
   getTask,
   assignTask,
   updateTaskStatus
