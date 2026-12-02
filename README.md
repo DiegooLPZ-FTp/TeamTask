@@ -46,7 +46,7 @@ Requisitos: Node.js 22 y MySQL 8.4 (o Docker, ver [DEVOPS.md](Project-TT/DEVOPS.
    npm start
    ```
 
-4. Abrir <http://localhost:3000/login.html>. El administrador puede registrar líderes e integrantes desde el panel.
+4. Abrir <http://localhost:3000> (página principal) y entrar con "Iniciar sesión". El administrador puede registrar líderes e integrantes desde el panel.
 
 ## Pruebas
 
