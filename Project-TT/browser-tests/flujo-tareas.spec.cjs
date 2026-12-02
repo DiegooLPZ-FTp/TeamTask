@@ -73,10 +73,15 @@ test('El integrante ve su tarea y actualiza el estado', async ({ page }) => {
   // Un integrante no puede crear proyectos
   await expect(page.locator('#newProjectPanel')).toBeHidden();
 
+  // La pantalla de inicio muestra la tarea que le asignaron
+  await expect(page.locator('#welcomeTitle')).toHaveText('Hola, Integrante');
+  await expect(page.locator('#myTasks')).toContainText(taskName);
+  await expect(page.locator('#myTasks')).toContainText(projectName);
+
   await page.locator('.project-item', { hasText: projectName }).click();
   await expect(page.locator('#newTaskPanel')).toBeHidden();
   await expect(page.locator('#memberForm')).toBeHidden();
-  await expect(page.locator('#noSelection')).toBeHidden();
+  await expect(page.locator('#homeView')).toBeHidden();
 
   const row = page.locator('#taskRows tr', { hasText: taskName });
   await row.locator('.status-select').selectOption('En progreso');
