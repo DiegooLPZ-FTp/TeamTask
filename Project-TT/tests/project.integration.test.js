@@ -3,6 +3,7 @@ const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const db = require('../src/config/database');
 const app = require('../src/server');
+const { cleanupUsersByDomain } = require('./helpers/testDb');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -32,12 +33,9 @@ describe('Pruebas de Integracion: Modulo de Proyectos e Integrantes (MySQL)', ()
             throw new Error('JWT_SECRET no configurado');
         }
 
-        await db.query('DELETE FROM project_members');
-        await db.query('DELETE FROM projects');
-
-        await db.query(
-            "DELETE FROM users WHERE email LIKE '%@test-teamtask.mx'"
-        );
+        // Limpia sólo los datos de esta prueba (también su historial),
+        // para que pueda ejecutarse varias veces sobre la misma base.
+        await cleanupUsersByDomain(db, 'test-teamtask.mx');
 
         const [resLeader] = await db.query(
             "INSERT INTO users (name, email, password_hash, role) VALUES ('Diego Lider', 'diego.lider@test-teamtask.mx', 'hash123', 'leader')"

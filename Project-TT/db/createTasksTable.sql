@@ -1,6 +1,6 @@
 USE teamtask;
 
--- Requiere que ya existan las tablas users, projects y members
+-- Requiere que ya existan las tablas users, projects y project_members
 -- (ver el diccionario de datos en docs/Reporte_TeamTask.docx).
 
 CREATE TABLE IF NOT EXISTS tasks (
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS tasks (
         FOREIGN KEY (project_id) REFERENCES projects(id)
         ON DELETE CASCADE,
     CONSTRAINT fk_tasks_member
-        FOREIGN KEY (assigned_to) REFERENCES members(id)
+        FOREIGN KEY (assigned_to) REFERENCES project_members(id)
         ON DELETE SET NULL,
     CONSTRAINT fk_tasks_creator
         FOREIGN KEY (created_by) REFERENCES users(id)

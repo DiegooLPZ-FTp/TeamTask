@@ -62,6 +62,14 @@ Configurar las siguientes variables:
 - DB_ROOT_PASSWORD
 - JWT_SECRET
 
+Variables opcionales:
+
+- LOGIN_RATE_LIMIT: intentos de inicio de sesión
+  fallidos permitidos por IP cada 15 minutos (10 por omisión).
+- TRUST_PROXY: definir como true cuando la aplicación
+  está detrás de Caddy, para que el límite de intentos
+  use la IP real del cliente.
+
 Las contraseñas deben ser diferentes y seguras.
 
 El archivo .env no debe incluirse en GitHub.
@@ -71,6 +79,14 @@ El archivo .env no debe incluirse en GitHub.
 Desde la carpeta Project-TT ejecutar:
 
     docker compose config --quiet
+
+Al crearse por primera vez, el contenedor de MySQL
+ejecuta los cuatro scripts del esquema en orden:
+
+1. db/createUsersTable.sql
+2. db/createProjectsAndMembersTables.sql
+3. db/createTasksTable.sql
+4. db/createHistoryTable.sql
 
 Construir e iniciar los contenedores:
 
@@ -114,18 +130,39 @@ el comportamiento del backend.
 Playwright permite realizar pruebas E2E
 mediante un navegador.
 
+Scripts disponibles (desde Project-TT):
+
+    npm test                 # pruebas de integración (Jest)
+    npm run test:coverage    # integración con reporte de cobertura
+    npm run seed:e2e         # crea los usuarios de prueba E2E
+    npm run test:e2e         # E2E por HTTP contra el servidor en ejecución
+    npm run test:browser     # E2E en navegador con Playwright
+
+Las pruebas de integración y la siembra sólo se
+ejecutan con NODE_ENV=test y DB_NAME=teamtask_test,
+para no tocar datos reales.
+
+La configuración de Jest está en package.json
+(tests/**/*.test.js, excluye tests/e2e); la E2E por
+HTTP usa jest.e2e.config.js y Playwright usa
+playwright.config.cjs (carpeta browser-tests,
+Chromium, URL base en E2E_BASE_URL).
+
 Escenarios implementados:
 
-- Disponibilidad del servidor.
+- Disponibilidad del servidor y conexión con MySQL.
 - Disponibilidad de la pantalla de login.
-- Rechazo de credenciales incorrectas.
-- Restricción de registro sin autenticación.
-- Visualización del formulario de login.
-- Comunicación entre frontend y backend.
+- Login correcto e incorrecto, token expirado o falsificado.
+- Registro de usuarios sólo por administradores.
+- Límite de intentos de inicio de sesión.
+- Proyectos: creación, permisos del líder, integrantes.
+- Tareas: creación, asignación, cambios de estado e historial.
+- Flujo completo en navegador: el líder crea un proyecto,
+  agrega un integrante, crea y asigna una tarea, y el
+  integrante cambia su estado.
 
-Las pruebas del flujo de proyectos y tareas
-deberán completarse cuando se integren
-los módulos correspondientes.
+El detalle de pruebas por archivo está en
+docs/Sprint3.md.
 
 ## Integración continua (CI)
 
@@ -136,11 +173,14 @@ El pipeline realiza las siguientes actividades:
 
 1. Descarga el repositorio.
 2. Configura Node.js.
-3. Prepara una base de datos MySQL temporal.
-4. Instala las dependencias.
-5. Ejecuta las pruebas de integración.
-6. Ejecuta las pruebas E2E.
-7. Genera el reporte de cobertura.
+3. Instala las dependencias.
+4. Prepara una base de datos MySQL temporal con
+   los cuatro scripts del esquema.
+5. Ejecuta las pruebas de integración y genera
+   el reporte de cobertura.
+6. Crea los usuarios de prueba E2E (seed).
+7. Inicia el servidor y ejecuta las pruebas E2E
+   por HTTP y en navegador (Playwright).
 8. Almacena las evidencias de las pruebas.
 
 La integración continua se activa mediante
@@ -149,7 +189,9 @@ push y pull request en las ramas configuradas.
 ## Despliegue continuo (CD)
 
 El archivo .github/workflows/deploy.yml
-configura el despliegue manual desde main.
+despliega automáticamente cuando el CI termina
+con éxito en la rama main. También puede
+ejecutarse manualmente desde main.
 
 Para utilizarlo se requiere:
 
@@ -201,13 +243,16 @@ antes de autorizar la integración.
 
 ## Evidencias pendientes de validación
 
-- Ejecución de Docker Compose.
-- Funcionamiento de MySQL.
-- Resultados de GitHub Actions.
-- Pruebas E2E del flujo completo.
+Ya validado: esquema completo en MySQL, pruebas
+de integración y pruebas E2E del flujo completo
+(localmente; en GitHub Actions al subir la rama).
+
+Pendiente:
+
+- Ejecución de Docker Compose en el servidor.
 - Cobertura mínima del 90 por ciento.
-- Despliegue público.
-- URL de producción.
+- Runner self-hosted y /etc/teamtask/production.env.
+- Despliegue público y URL de producción.
 
 ## Conclusión
 

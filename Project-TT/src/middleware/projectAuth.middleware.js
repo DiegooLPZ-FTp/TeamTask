@@ -1,4 +1,5 @@
 const Project = require('../models/project.model');
+const { parseId } = require('../validators/task.validator');
 
 /**
  * Valida que el usuario autenticado tenga rol de 'leader' o 'admin' para crear proyectos (CU-02)
@@ -27,8 +28,8 @@ const isAuthorizedProjectLeader = async (req, res, next) => {
       return res.status(401).json({ message: 'No autenticado.' });
     }
 
-    const projectId = Number(req.params.projectId || req.params.id);
-    if (isNaN(projectId)) {
+    const projectId = parseId(req.params.projectId || req.params.id);
+    if (!projectId) {
       return res.status(400).json({ message: 'ID de proyecto inválido.' });
     }
 
@@ -38,7 +39,11 @@ const isAuthorizedProjectLeader = async (req, res, next) => {
     }
 
     // Validación estricta: compara el leader_id guardado en MySQL con el id del usuario autenticado
-    if (Number(project.leader_id) !== Number(req.user.id)) {
+    // El administrador también puede gestionar (igual que en el módulo de tareas).
+    if (
+      req.user.role !== 'admin' &&
+      Number(project.leader_id) !== Number(req.user.id)
+    ) {
       return res.status(403).json({
         message: 'Acceso denegado: solamente el líder autorizado puede administrar este proyecto.'
       });
@@ -48,9 +53,10 @@ const isAuthorizedProjectLeader = async (req, res, next) => {
     req.project = project;
     next();
   } catch (error) {
+    // No se envía error.message al cliente para no exponer detalles internos.
+    console.error('Error al validar permisos del proyecto:', error.message);
     return res.status(500).json({
-      message: 'Error al validar permisos del proyecto.',
-      error: error.message
+      message: 'Error al validar permisos del proyecto.'
     });
   }
 };

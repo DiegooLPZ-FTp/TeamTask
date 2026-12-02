@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel | TeamTask</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.jpeg" alt="" class="brand-logo">
+      <span>TeamTask</span>
+    </div>
+    <div class="session">
+      <span id="currentUser" class="session-user"></span>
+      <span id="currentRole" class="badge"></span>
+      <button type="button" id="logoutBtn" class="btn btn-ghost">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div id="globalMessage" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Mis proyectos</h2>
+        <ul id="projectList" class="project-list"></ul>
+        <p id="emptyProjects" class="muted" hidden>Aún no participas en ningún proyecto.</p>
+      </section>
+
+      <section class="panel" id="newProjectPanel" hidden>
+        <h2>Nuevo proyecto</h2>
+        <form id="projectForm" class="stack" novalidate>
+          <label>Nombre<input name="name" id="projectName" required maxlength="120"></label>
+          <label>Descripción<textarea name="description" id="projectDescription" rows="2" maxlength="5000"></textarea></label>
+          <div class="row">
+            <label>Inicio<input type="date" name="start_date" id="projectStart" required></label>
+            <label>Fin<input type="date" name="end_date" id="projectEnd" required></label>
+          </div>
+          <button type="submit" class="btn btn-primary" id="createProjectBtn">Crear proyecto</button>
+        </form>
+      </section>
+
+      <section class="panel" id="registerPanel" hidden>
+        <h2>Registrar usuario</h2>
+        <form id="registerForm" class="stack" novalidate>
+          <label>Nombre<input name="name" required maxlength="100"></label>
+          <label>Correo<input type="email" name="email" required maxlength="150"></label>
+          <label>Contraseña inicial<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+          <label>Rol
+            <select name="role">
+              <option value="member">Integrante</option>
+              <option value="leader">Líder</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn-primary">Registrar</button>
+        </form>
+      </section>
+    </aside>
+
+    <section class="content">
+      <div id="noSelection" class="panel empty-state">
+        <h2>Selecciona un proyecto</h2>
+        <p class="muted">Elige un proyecto de la lista para ver sus integrantes y tareas.</p>
+      </div>
+
+      <div id="projectDetail" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h1 id="detailName"></h1>
+              <p id="detailDescription" class="muted"></p>
+            </div>
+            <span id="detailStatus" class="badge"></span>
+          </div>
+          <p class="muted" id="detailDates"></p>
+        </section>
+
+        <div class="grid">
+          <section class="panel">
+            <h2>Integrantes</h2>
+            <ul id="memberList" class="member-list"></ul>
+            <form id="memberForm" class="row" novalidate hidden>
+              <input type="email" name="email" id="memberEmail" placeholder="correo@ejemplo.com" required aria-label="Correo del integrante">
+              <input type="number" name="availability" id="memberAvailability" min="0" max="100" value="100" aria-label="Disponibilidad (%)">
+              <button type="submit" class="btn btn-primary" id="addMemberBtn">Agregar</button>
+            </form>
+          </section>
+
+          <section class="panel" id="newTaskPanel" hidden>
+            <h2>Nueva tarea</h2>
+            <form id="taskForm" class="stack" novalidate>
+              <label>Nombre<input name="name" id="taskName" required maxlength="150"></label>
+              <label>Descripción<textarea name="description" id="taskDescription" rows="2" required maxlength="5000"></textarea></label>
+              <div class="row">
+                <label>Prioridad
+                  <select name="priority" id="taskPriority">
+                    <option>Baja</option>
+                    <option selected>Media</option>
+                    <option>Alta</option>
+                    <option>Crítica</option>
+                  </select>
+                </label>
+                <label>Complejidad<input type="number" name="complexity" id="taskComplexity" min="1" max="10" value="3" required></label>
+                <label>Fecha límite<input type="date" name="deadline" id="taskDeadline" required></label>
+              </div>
+              <button type="submit" class="btn btn-primary" id="createTaskBtn">Crear tarea</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="panel">
+          <h2>Tareas</h2>
+          <div class="table-wrap">
+            <table class="tasks">
+              <thead>
+                <tr>
+                  <th>Tarea</th>
+                  <th>Prioridad</th>
+                  <th>Complejidad</th>
+                  <th>Fecha límite</th>
+                  <th>Responsable</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="taskRows"></tbody>
+            </table>
+          </div>
+          <p id="emptyTasks" class="muted" hidden>Este proyecto aún no tiene tareas.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

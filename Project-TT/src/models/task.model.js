@@ -43,7 +43,7 @@ async function findProjectById(projectId, db = pool) {
 async function findMemberInProject(memberId, projectId, db = pool) {
   const [rows] = await db.execute(
     `SELECT id, user_id, project_id
-     FROM members
+     FROM project_members
      WHERE id = ? AND project_id = ?
      LIMIT 1`,
     [memberId, projectId]
@@ -56,7 +56,7 @@ async function findMemberInProject(memberId, projectId, db = pool) {
 async function findMemberByUser(userId, projectId, db = pool) {
   const [rows] = await db.execute(
     `SELECT id, user_id, project_id
-     FROM members
+     FROM project_members
      WHERE user_id = ? AND project_id = ?
      LIMIT 1`,
     [userId, projectId]

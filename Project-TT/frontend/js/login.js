@@ -1,12 +1,24 @@
 (function () {
   'use strict';
 
-  // Contrato propuesto (pendiente de confirmar con backend):
-  //   POST /api/auth/login  { email, password }
-  //   200 → { user: { id, name, email, role } }   (sesión en cookie httpOnly puesta por el servidor)
-  //   400 → { error, fields?: { email?, password? } }
-  //   401 → { error }
+  // Contrato con el backend:
+  //   POST /api/users/login  { email, password }
+  //   200 → { token, expiresIn, user: { id, name, email, role } }
+  //   400 / 401 / 429 → { message }
   const LOGIN_ENDPOINT = '/api/users/login';
+  const SESSION_KEY = 'teamtask.session';
+  const HOME_PAGE = '/app.html';
+
+  // Si ya hay una sesión vigente, entrar directo al panel.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    if (saved && saved.token && saved.expiresAt > Date.now()) {
+      window.location.replace(HOME_PAGE);
+      return;
+    }
+  } catch (err) {
+    sessionStorage.removeItem(SESSION_KEY);
+  }
   const REQUEST_TIMEOUT_MS = 10000;
 
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -90,6 +102,7 @@
 
   function messageForStatus(status, data) {
     if (data && typeof data.error === 'string' && data.error) return data.error;
+    if (status !== 500 && data && typeof data.message === 'string' && data.message) return data.message;
     switch (status) {
       case 400: return 'Revisa los datos ingresados.';
       case 401: return 'Correo o contraseña incorrectos.';
@@ -142,8 +155,17 @@
     const data = await readJson(response);
     setLoading(false);
 
-    // El manejo de la sesión corresponde al backend; aquí sólo se muestran errores.
-    if (response.ok) return;
+    // sessionStorage: la sesión se borra al cerrar la pestaña y el token
+    // expira en el servidor (expiresIn).
+    if (response.ok && data.token) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        token: data.token,
+        user: data.user,
+        expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
+      }));
+      window.location.replace(HOME_PAGE);
+      return;
+    }
 
     if (response.status === 400 && data.fields) {
       setFieldError(emailInput, emailError, data.fields.email);

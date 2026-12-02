@@ -27,6 +27,8 @@ jobs:
       DB_PASSWORD: ci_test_password
       DB_NAME: teamtask_test
       JWT_SECRET: ci_test_secret_not_for_production
+      LOGIN_RATE_LIMIT: 30
+      E2E_BASE_URL: http://127.0.0.1:3000
 
     services:
       mysql:
@@ -49,10 +51,10 @@ jobs:
 
     steps:
       - name: Descargar repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -63,24 +65,26 @@ jobs:
 
       - name: Preparar tablas de MySQL
         run: |
-          for file in db/createUsersTable.sql db/createProjectsAndMembersTables.sql; do
+          for file in \
+            db/createUsersTable.sql \
+            db/createProjectsAndMembersTables.sql \
+            db/createTasksTable.sql \
+            db/createHistoryTable.sql; do
+            echo "Cargando $file"
             sed -E '/^[[:space:]]*USE[[:space:]]+/Id' "$file" | mysql \
               -h 127.0.0.1 -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME"
           done
 
       - name: Ejecutar pruebas de integracion
-        run: |
-          npx jest --runInBand \
-            --testMatch='**/tests/**/*.test.js' \
-            --testPathIgnorePatterns=tests/e2e \
-            --coverage \
-            --collectCoverageFrom='src/**/*.js'
+        run: npm test -- --coverage
 
       - name: Instalar navegador Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Iniciar servidor y ejecutar E2E
         run: |
+          npm run seed:e2e
+
           node src/server.js > server.log 2>&1 &
           SERVER_PID=$!
 
@@ -95,22 +99,56 @@ jobs:
 
           curl -fsS http://127.0.0.1:3000/api/health
 
-          npx jest --runInBand --runTestsByPath tests/e2e/http.test.js
+          npm run test:e2e
 
-          npx playwright test browser-tests/login.spec.cjs --reporter=list
+          npx playwright test
 
       - name: Guardar reporte de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: Project-TT/coverage/
+          if-no-files-found: ignore
 
       - name: Guardar resultados E2E
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-results
           path: |
+            Project-TT/playwright-report/
             Project-TT/test-results/
             Project-TT/server.log
+          if-no-files-found: ignore
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-TT
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+
+      - name: Crear archivo de entorno de prueba
+        run: |
+          cat > ci.env <<'EOF'
+          DB_NAME=teamtask
+          DB_USER=teamtask_app
+          DB_PASSWORD=ci_dummy_password
+          DB_ROOT_PASSWORD=ci_dummy_root_password
+          JWT_SECRET=ci_dummy_secret
+          APP_PORT=3000
+          LOGIN_RATE_LIMIT=10
+          TRUST_PROXY=true
+          EOF
+
+      - name: Validar docker compose
+        run: docker compose --env-file ci.env config --quiet
+
+      - name: Construir imagen de produccion
+        run: docker build --target production -t teamtask:ci .
