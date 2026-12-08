@@ -28,7 +28,9 @@ jobs:
       DB_NAME: teamtask_test
       JWT_SECRET: ci_test_secret_not_for_production
       LOGIN_RATE_LIMIT: 30
-      E2E_BASE_URL: http://127.0.0.1:3000
+      E2E_BASE_URL: http://127.0.0.1:8080
+      # Caddy (en la misma máquina) reenvía las peticiones a la API.
+      TRUST_PROXY: loopback
 
     services:
       mysql:
@@ -99,6 +101,33 @@ jobs:
 
           curl -fsS http://127.0.0.1:3000/api/health
 
+          # Frontend separado: Caddy sirve frontend/ y reenvía /api al
+          # backend, igual que en producción.
+          docker run -d --name teamtask-web --network host \
+            -e TEAMTASK_DOMAIN=:8080 \
+            -e API_UPSTREAM=127.0.0.1:3000 \
+            -v "$GITHUB_WORKSPACE/frontend:/srv:ro" \
+            -v "$GITHUB_WORKSPACE/frontend/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2-alpine
+
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; docker logs teamtask-web > web.log 2>&1 || true; docker rm -f teamtask-web >/dev/null 2>&1 || true' EXIT
+
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/api/health; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:8080/login.html > /dev/null
+          # El Caddyfile no se publica y el backend ya no sirve el frontend.
+          if curl -fsS http://127.0.0.1:8080/Caddyfile > /dev/null 2>&1; then
+            echo "El Caddyfile no debe ser público"; exit 1
+          fi
+          if curl -fsS http://127.0.0.1:3000/login.html > /dev/null 2>&1; then
+            echo "El backend no debe servir el frontend"; exit 1
+          fi
+
           npm run test:e2e
 
           npx playwright test
@@ -120,6 +149,7 @@ jobs:
             Project-TT/playwright-report/
             Project-TT/test-results/
             Project-TT/server.log
+            Project-TT/web.log
           if-no-files-found: ignore
 
   docker:
@@ -152,3 +182,20 @@ jobs:
 
       - name: Construir imagen de produccion
         run: docker build --target production -t teamtask:ci .
+
+      - name: Levantar la pila completa (db, app y web)
+        run: docker compose --env-file ci.env up -d --build --wait
+
+      - name: Verificar frontend y API a traves de Caddy
+        run: |
+          curl -fsS http://127.0.0.1/ > /dev/null
+          curl -fsS http://127.0.0.1/login.html > /dev/null
+          curl -fsS http://127.0.0.1/api/health
+          curl -fsSI http://127.0.0.1/login.html | grep -i content-security-policy
+
+      - name: Registros de la pila
+        if: always()
+        run: |
+          docker compose --env-file ci.env ps
+          docker compose --env-file ci.env logs --no-color
+          docker compose --env-file ci.env down -v

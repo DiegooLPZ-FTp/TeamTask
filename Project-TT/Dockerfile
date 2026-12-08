@@ -18,7 +18,6 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 # Sólo el código de la aplicación: sin pruebas, scripts ni archivos .env.
 COPY --chown=node:node src ./src
-COPY --chown=node:node frontend ./frontend
 
 USER node
 

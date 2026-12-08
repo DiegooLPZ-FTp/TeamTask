@@ -12,7 +12,7 @@ TeamTask es una aplicación web para gestionar proyectos en equipo: un líder cr
 
 - Backend: Node.js 22 + Express 5, autenticación con JWT y contraseñas con bcrypt.
 - Base de datos: MySQL 8.4.
-- Frontend: HTML, CSS y JavaScript servidos por el mismo backend (`Project-TT/frontend`).
+- Frontend: HTML, CSS y JavaScript en la carpeta [`frontend/`](frontend), separado del backend (`Project-TT/`). En producción lo sirve Caddy, que también reenvía `/api` al backend; el backend sólo expone la API.
 - Infraestructura: Docker Compose, Caddy (HTTPS) y GitHub Actions (CI/CD).
 
 Documentación:
@@ -43,10 +43,11 @@ Requisitos: Node.js 22 y MySQL 8.4 (o Docker, ver [DEVOPS.md](Project-TT/DEVOPS.
    cd Project-TT
    npm ci
    npm run seed:demo         # carga los usuarios y el proyecto de demostración
-   npm start
+   npm start                 # backend (API) en el puerto 3000
+   npm run web               # en otra terminal: frontend en el puerto 8080
    ```
 
-4. Abrir <http://localhost:3000> (página principal) y entrar con "Iniciar sesión".
+4. Abrir <http://localhost:8080> (página principal) y entrar con "Iniciar sesión".
 
 ### Usuarios de demostración
 

@@ -16,11 +16,12 @@ describe('TeamTask - Pruebas de integracion', () => {
         expect(response.body.status).toBe('ok');
     });
 
-    test('Verificar disponibilidad del frontend', async () => {
+    test('El backend sólo expone la API (el frontend se sirve aparte)', async () => {
         const response = await request(app)
             .get('/login.html');
 
-        expect(response.status).toBe(200);
+        expect(response.status).toBe(404);
+        expect(response.body.message).toBe('Recurso no encontrado.');
     });
 
     test('Impedir registro sin autenticacion', async () => {

@@ -110,9 +110,14 @@ Detener los servicios:
 
 ## Acceso a la aplicación
 
-Frontend:
+El frontend (carpeta `frontend/` en la raíz del
+repositorio) lo sirve el servicio `web` (Caddy),
+que reenvía `/api` al backend:
 
-    http://localhost:3000/login.html
+    http://localhost/
+
+El backend sólo expone la API; su puerto queda
+en 127.0.0.1 para verificaciones internas.
 
 Verificación del servidor:
 
@@ -210,12 +215,14 @@ El archivo deberá tener permisos restringidos.
 
 ## HTTPS
 
-Se proporciona un Caddyfile para configurar
-un proxy inverso y HTTPS.
+El servicio `web` de compose.yaml usa Caddy con
+`frontend/Caddyfile`: sirve el frontend, reenvía
+`/api` al backend y agrega cabeceras de seguridad
+(CSP, nosniff, X-Frame-Options).
 
-Su utilización requiere instalar Caddy,
-configurar un dominio público y establecer
-la variable TEAMTASK_DOMAIN.
+Para HTTPS automático basta con apuntar el dominio
+al servidor y definir TEAMTASK_DOMAIN en el archivo
+de entorno (por omisión escucha en :80 sin HTTPS).
 
 ## Seguridad
 

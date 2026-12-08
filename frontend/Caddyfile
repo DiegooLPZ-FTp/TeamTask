@@ -1,0 +1,35 @@
+# Servidor del frontend de TeamTask.
+#
+# Caddy sirve los archivos estáticos de esta carpeta y reenvía /api/* al
+# backend (servicio `app`). Al estar en el mismo origen no hace falta CORS
+# y el navegador sólo habla con Caddy.
+#
+# Variables:
+#   TEAMTASK_DOMAIN  dominio público (HTTPS automático). Por omisión :80.
+#   API_UPSTREAM     dirección del backend. Por omisión app:3000.
+#   WEB_ROOT         carpeta con los archivos. Por omisión /srv.
+
+{$TEAMTASK_DOMAIN::80} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:app:3000}
+	}
+
+	handle {
+		root * {$WEB_ROOT:/srv}
+		file_server {
+			hide Caddyfile
+		}
+	}
+
+	# Cabeceras de seguridad para las páginas (la API ya envía las suyas
+	# con helmet).
+	header {
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; font-src 'self' data:; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}

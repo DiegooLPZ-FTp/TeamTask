@@ -1,13 +1,11 @@
-// Aplicación Express: middlewares, rutas de la API, archivos estáticos y
-// manejo de errores. No abre puertos ni arranca nada; eso lo hace
-// server.js. Así las pruebas usan la app sin levantar el servidor.
-
+// Aplicación Express (sólo API): middlewares, rutas y manejo de errores.
+// No abre puertos ni arranca nada; eso lo hace server.js. Así las pruebas
+// usan la app sin levantar el servidor.
 
 require('dotenv').config();
 
 const express = require('express');
 const helmet = require('helmet');
-const path = require('node:path');
 const pool = require('./config/database');
 const userRoutes = require('./routes/user.routes');
 const projectRoutes = require('./routes/project.routes');
@@ -58,9 +56,12 @@ app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Recurso no encontrado.' });
 });
 
-app.use(express.static(
-  path.join(__dirname, '../frontend')
-));
+// El backend sólo expone la API: el frontend se sirve aparte (carpeta
+// frontend/ en la raíz del repositorio, con Caddy). Cualquier otra ruta
+// responde 404 en JSON.
+app.use((req, res) => {
+  res.status(404).json({ message: 'Recurso no encontrado.' });
+});
 
 // Errores no controlados (por ejemplo, JSON mal formado): respuesta JSON
 // sin detalles internos.

@@ -11,7 +11,8 @@
     "seed:e2e": "node scripts/seedE2E.js",
     "seed:demo": "node scripts/seedDemo.js",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "web": "node scripts/devWeb.js"
   },
   "jest": {
     "testEnvironment": "node",
