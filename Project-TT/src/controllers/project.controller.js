@@ -16,7 +16,7 @@ function serverError(res, context, error) {
   console.error(`Error al ${context}:`, error.message);
 
   return res.status(500).json({
-    message: `Ocurrió un error interno al ${context}.`
+    message: `No pudimos ${context} por un problema en el servidor. Inténtalo de nuevo en unos minutos.`
   });
 }
 

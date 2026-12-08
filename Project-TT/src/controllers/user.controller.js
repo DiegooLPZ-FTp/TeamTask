@@ -91,7 +91,7 @@ async function registerUser(req, res) {
     console.error('Error al registrar usuario:', error.message);
 
     return res.status(500).json({
-      message: 'Ocurrió un error interno al registrar el usuario.'
+      message: 'No pudimos registrar el usuario por un problema en el servidor. Inténtalo de nuevo en unos minutos.'
     });
   }
 }
@@ -172,7 +172,7 @@ async function loginUser(req, res) {
     console.error('Error al iniciar sesión:', error.message);
 
     return res.status(500).json({
-      message: 'Ocurrió un error interno al iniciar sesión.'
+      message: 'No pudimos iniciar tu sesión por un problema en el servidor. Inténtalo de nuevo en unos minutos.'
     });
   }
 }
@@ -202,7 +202,7 @@ async function getCurrentUser(req, res) {
     console.error('Error al consultar perfil:', error.message);
 
     return res.status(500).json({
-      message: 'Ocurrió un error al consultar el perfil.'
+      message: 'No pudimos consultar tu perfil por un problema en el servidor. Inténtalo de nuevo en unos minutos.'
     });
   }
 }
