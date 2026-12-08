@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const db = require('../src/config/database');
-const app = require('../src/server');
+const app = require('../src/app');
 const { cleanupUsersByDomain } = require('./helpers/testDb');
 
 const JWT_SECRET = process.env.JWT_SECRET;

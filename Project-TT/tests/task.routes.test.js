@@ -118,7 +118,7 @@ jest.mock('../src/models/history.model', () => ({
   }
 }));
 
-const app = require('../src/server');
+const app = require('../src/app');
 const taskModel = require('../src/models/task.model');
 
 const USERS = {

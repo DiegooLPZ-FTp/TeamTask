@@ -1,7 +1,7 @@
 // Pruebas unitarias del arranque del servidor, la configuración de proxy
 // y los middlewares de autorización llamados directamente.
 
-jest.mock('../src/config/database', () => ({ query: jest.fn(), execute: jest.fn() }));
+jest.mock('../src/config/database', () => ({ query: jest.fn(), execute: jest.fn(), end: jest.fn() }));
 
 const pool = require('../src/config/database');
 const { requireRole, requireAdmin } = require('../src/middleware/auth.middleware');
@@ -28,25 +28,52 @@ afterEach(() => {
   process.exitCode = undefined;
 });
 
-describe('startServer', () => {
-  test('inicia el servidor cuando MySQL responde', async () => {
-    const app = require('../src/server');
+describe('startServer y shutdown', () => {
+  const { startServer, shutdown } = require('../src/server');
+
+  test('inicia el servidor cuando MySQL responde y lo cierra en orden', async () => {
     pool.query.mockResolvedValueOnce([[{ 1: 1 }]]);
+    pool.end.mockResolvedValueOnce();
 
-    const server = await app.startServer(0);
-
+    const server = await startServer(0);
     expect(server).not.toBeNull();
-    await new Promise((resolve) => server.close(resolve));
+    if (!server.listening) {
+      await new Promise((resolve) => server.once('listening', resolve));
+    }
+
+    await shutdown(server, 'SIGTERM');
+
+    expect(server.listening).toBe(false);
+    expect(pool.end).toHaveBeenCalled();
   });
 
-  test('no inicia y marca error si MySQL no responde', async () => {
-    const app = require('../src/server');
-    pool.query.mockRejectedValueOnce(new Error('sin conexión'));
+  test('no inicia, explica qué revisar y marca error si MySQL no responde', async () => {
+    pool.query.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'ECONNREFUSED' }));
 
-    const server = await app.startServer(0);
+    const server = await startServer(0);
 
     expect(server).toBeNull();
     expect(process.exitCode).toBe(1);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('DB_HOST'),
+      '(ECONNREFUSED)'
+    );
+  });
+
+  test('si el error no trae código, muestra su mensaje', async () => {
+    pool.query.mockRejectedValueOnce(new Error('sin conexión'));
+
+    await startServer(0);
+
+    expect(console.error).toHaveBeenCalledWith(expect.any(String), '(sin conexión)');
+  });
+
+  test('shutdown sin servidor sólo libera las conexiones, aunque fallen', async () => {
+    pool.end.mockRejectedValueOnce(new Error('ya cerrado'));
+
+    await shutdown(null, 'SIGINT');
+
+    expect(pool.end).toHaveBeenCalled();
   });
 });
 
@@ -55,7 +82,7 @@ describe('TRUST_PROXY', () => {
     process.env.TRUST_PROXY = value;
     let app;
     jest.isolateModules(() => {
-      app = require('../src/server');
+      app = require('../src/app');
     });
     return app.get('trust proxy');
   }

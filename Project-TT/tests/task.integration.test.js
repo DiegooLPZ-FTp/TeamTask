@@ -6,7 +6,7 @@ const request = require('supertest');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../src/config/database');
-const app = require('../src/server');
+const app = require('../src/app');
 const {
   assertTestDatabase,
   cleanupUsersByDomain,

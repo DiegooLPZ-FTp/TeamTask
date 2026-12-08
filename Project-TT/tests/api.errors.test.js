@@ -51,7 +51,7 @@ const userModel = require('../src/models/user.model');
 const projectModel = require('../src/models/project.model');
 const memberModel = require('../src/models/member.model');
 const taskModel = require('../src/models/task.model');
-const app = require('../src/server');
+const app = require('../src/app');
 const { dateFromToday } = require('./helpers/testDb');
 
 const USERS = {
