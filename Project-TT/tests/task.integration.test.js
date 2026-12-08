@@ -299,4 +299,58 @@ describe('Tareas', () => {
       'UPDATE_STATUS'
     ]);
   });
+
+  test('los participantes consultan el historial del proyecto por la API', async () => {
+    const leader = await request(app)
+      .get(`/api/projects/${projectId}/history`)
+      .set(auth('leader'));
+    const member = await request(app)
+      .get(`/api/projects/${projectId}/history`)
+      .set(auth('member'));
+
+    expect(leader.status).toBe(200);
+    expect(member.status).toBe(200);
+
+    const actions = leader.body.history.map((h) => h.action);
+    expect(actions).toEqual(
+      expect.arrayContaining(['CREATE', 'ADD_MEMBER', 'ASSIGN', 'UPDATE_STATUS'])
+    );
+
+    // Del más reciente al más antiguo, con quién hizo el cambio y los
+    // detalles ya convertidos a objeto.
+    const [latest] = leader.body.history;
+    expect(latest.user_name).toBeDefined();
+    expect(typeof latest.details).toBe('object');
+
+    const statusChange = leader.body.history.find(
+      (h) => h.action === 'UPDATE_STATUS' && h.entity_id === taskId
+    );
+    expect(statusChange.task_name).toBeDefined();
+    expect(statusChange.details.to).toBeDefined();
+  });
+
+  test('un usuario externo no puede ver el historial del proyecto', async () => {
+    const res = await request(app)
+      .get(`/api/projects/${projectId}/history`)
+      .set(auth('outsider'));
+
+    expect(res.status).toBe(403);
+  });
+
+  test('el historial no incluye cambios de otros proyectos', async () => {
+    const res = await request(app)
+      .get(`/api/projects/${otherProjectId}/history`)
+      .set(auth('leader'));
+
+    expect(res.status).toBe(200);
+    expect(
+      res.body.history.some((h) => h.entity_type === 'Task' && h.entity_id === taskId)
+    ).toBe(false);
+  });
+
+  test('sin token no se puede consultar el historial', async () => {
+    const res = await request(app).get(`/api/projects/${projectId}/history`);
+
+    expect(res.status).toBe(401);
+  });
 });

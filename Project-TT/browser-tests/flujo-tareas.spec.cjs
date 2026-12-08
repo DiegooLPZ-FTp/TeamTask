@@ -87,4 +87,10 @@ test('El integrante ve su tarea y actualiza el estado', async ({ page }) => {
   await row.locator('.status-select').selectOption('En progreso');
   await expect(page.locator('#globalMessage')).toHaveText('Estado actualizado.');
   await expect(row.locator('.status-select')).toHaveValue('En progreso');
+
+  // El historial del proyecto muestra quién hizo cada cambio
+  const history = page.locator('#historyList');
+  await expect(history).toContainText('Integrante E2E');
+  await expect(history).toContainText('de "Pendiente" a "En progreso"');
+  await expect(history).toContainText('creó la tarea "' + taskName + '"');
 });
