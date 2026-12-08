@@ -192,9 +192,10 @@
   }
 
   async function openProject(projectId) {
-    const [detail, tasksResponse] = await Promise.all([
+    const [detail, tasksResponse, historyResponse] = await Promise.all([
       api('/api/projects/' + projectId),
-      api('/api/projects/' + projectId + '/tasks')
+      api('/api/projects/' + projectId + '/tasks'),
+      api('/api/projects/' + projectId + '/history')
     ]);
     current = detail;
 
@@ -224,6 +225,48 @@
     });
 
     renderTasks(tasksResponse.tasks);
+    renderHistory(historyResponse.history);
+  }
+
+  // Texto legible para cada acción registrada en la bitácora.
+  function describeChange(entry) {
+    const details = entry.details || {};
+    const task = entry.task_name ? '"' + entry.task_name + '"' : 'una tarea';
+
+    switch (entry.action) {
+      case 'CREATE':
+        return entry.entity_type === 'Task'
+          ? 'creó la tarea ' + task
+          : 'creó el proyecto';
+      case 'UPDATE':
+        return 'actualizó los datos del proyecto';
+      case 'ADD_MEMBER':
+        return 'agregó un integrante al proyecto';
+      case 'ASSIGN':
+        return 'asignó la tarea ' + task + ' a ' + memberName(details.to);
+      case 'UPDATE_STATUS':
+        return 'cambió ' + task + ' de "' + details.from + '" a "' + details.to + '"' +
+          (details.reason ? ' (' + details.reason + ')' : '');
+      default:
+        return entry.action;
+    }
+  }
+
+  function renderHistory(history) {
+    const list = $('historyList');
+    list.replaceChildren();
+    $('emptyHistory').hidden = history.length > 0;
+
+    history.forEach((entry) => {
+      const when = new Date(entry.change_date).toLocaleString('es-MX');
+      list.appendChild(el('li', { dataset: { action: entry.action } }, [
+        el('span', {}, [
+          el('strong', { text: entry.user_name }),
+          document.createTextNode(' ' + describeChange(entry))
+        ]),
+        el('span', { class: 'muted small', text: when })
+      ]));
+    });
   }
 
   function memberName(memberId) {
