@@ -82,33 +82,48 @@ async function listProjects(req, res) {
   }
 }
 
+// Carga el proyecto de la URL y comprueba que el usuario participe en él
+// (líder, integrante o administrador). Si no puede verlo, responde y
+// devuelve null.
+async function loadVisibleProject(req, res) {
+  const projectId = parseId(req.params.id);
+
+  if (!projectId) {
+    res.status(400).json({ message: 'ID de proyecto inválido.' });
+    return null;
+  }
+
+  const project = await projectModel.findById(projectId);
+
+  if (!project) {
+    res.status(404).json({ message: 'El proyecto no existe.' });
+    return null;
+  }
+
+  const isLeader = Number(project.leader_id) === Number(req.user.id);
+  const membership = await memberModel.findByUserAndProject(
+    req.user.id,
+    project.id
+  );
+
+  if (req.user.role !== 'admin' && !isLeader && !membership) {
+    res.status(403).json({ message: 'No participas en este proyecto.' });
+    return null;
+  }
+
+  return { project, isLeader, membership };
+}
+
 // GET /api/projects/:id: sólo líder, integrantes o administrador.
 async function getProject(req, res) {
   try {
-    const projectId = parseId(req.params.id);
+    const visible = await loadVisibleProject(req, res);
 
-    if (!projectId) {
-      return res.status(400).json({ message: 'ID de proyecto inválido.' });
+    if (!visible) {
+      return res;
     }
 
-    const project = await projectModel.findById(projectId);
-
-    if (!project) {
-      return res.status(404).json({ message: 'El proyecto no existe.' });
-    }
-
-    const isLeader = Number(project.leader_id) === Number(req.user.id);
-    const membership = await memberModel.findByUserAndProject(
-      req.user.id,
-      project.id
-    );
-
-    if (req.user.role !== 'admin' && !isLeader && !membership) {
-      return res.status(403).json({
-        message: 'No participas en este proyecto.'
-      });
-    }
-
+    const { project, isLeader, membership } = visible;
     const members = await memberModel.findByProject(project.id);
 
     return res.status(200).json({
@@ -121,6 +136,24 @@ async function getProject(req, res) {
     });
   } catch (error) {
     return serverError(res, 'consultar el proyecto', error);
+  }
+}
+
+// GET /api/projects/:id/history: bitácora del proyecto y de sus tareas,
+// visible para quienes participan en él.
+async function getHistory(req, res) {
+  try {
+    const visible = await loadVisibleProject(req, res);
+
+    if (!visible) {
+      return res;
+    }
+
+    const history = await historyModel.findByProject(visible.project.id);
+
+    return res.status(200).json({ history });
+  } catch (error) {
+    return serverError(res, 'consultar el historial', error);
   }
 }
 
@@ -258,6 +291,7 @@ module.exports = {
   createProject,
   listProjects,
   getProject,
+  getHistory,
   updateProject,
   addMember
 };

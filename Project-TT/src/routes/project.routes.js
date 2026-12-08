@@ -17,6 +17,8 @@ router.post('/', canCreateProject, projectController.createProject);
 
 router.get('/:id', projectController.getProject);
 
+router.get('/:id/history', projectController.getHistory);
+
 router.put(
   '/:id',
   isAuthorizedProjectLeader,
