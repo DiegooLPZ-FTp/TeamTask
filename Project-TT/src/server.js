@@ -77,25 +77,29 @@ app.use((error, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 
-if (require.main === module) {
-  async function startServer() {
-    try {
-      await pool.query('SELECT 1');
-      console.log('Conexión con MySQL establecida.');
+// Comprueba la conexión con MySQL y arranca el servidor HTTP.
+async function startServer(port = PORT) {
+  try {
+    await pool.query('SELECT 1');
+    console.log('Conexión con MySQL establecida.');
 
-      app.listen(PORT, () => {
-        console.log(`TeamTask API escuchando en el puerto ${PORT}`);
-      });
-    } catch (error) {
-      console.error(
-        'No fue posible conectar con MySQL:',
-        error.message
-      );
-      process.exitCode = 1;
-    }
+    return app.listen(port, () => {
+      console.log(`TeamTask API escuchando en el puerto ${port}`);
+    });
+  } catch (error) {
+    console.error(
+      'No fue posible conectar con MySQL:',
+      error.message
+    );
+    process.exitCode = 1;
+    return null;
   }
+}
 
+/* istanbul ignore next -- sólo se ejecuta al iniciar con `node src/server.js` */
+if (require.main === module) {
   startServer();
 }
 
 module.exports = app;
+module.exports.startServer = startServer;
