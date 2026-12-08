@@ -19,6 +19,7 @@ Documentación:
 
 - [Infraestructura, CI/CD y despliegue](Project-TT/DEVOPS.md)
 - [Evidencias del Sprint 3](docs/Sprint3.md)
+- [Entrega final: evidencias y pendientes](docs/EntregaFinal.md)
 - Requerimientos, casos de uso y diagramas: carpeta [docs](docs)
 
 ## Ejecución local
