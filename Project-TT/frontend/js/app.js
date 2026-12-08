@@ -65,14 +65,21 @@
   // Cliente de la API: agrega el token y cierra la sesión si expira.
   async function api(path, options) {
     const opts = options || {};
-    const response = await fetch(path, {
-      method: opts.method || 'GET',
-      headers: Object.assign(
-        { Accept: 'application/json', Authorization: 'Bearer ' + session.token },
-        opts.body ? { 'Content-Type': 'application/json' } : {}
-      ),
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        method: opts.method || 'GET',
+        headers: Object.assign(
+          { Accept: 'application/json', Authorization: 'Bearer ' + session.token },
+          opts.body ? { 'Content-Type': 'application/json' } : {}
+        ),
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+    } catch (err) {
+      // Servidor caído o sin red: fetch lanza un TypeError en inglés
+      // ("Failed to fetch"); se muestra un mensaje claro en su lugar.
+      throw new Error('No hay conexión con el servidor de TeamTask. Revisa tu conexión o inténtalo en unos minutos.');
+    }
 
     let data = {};
     try { data = await response.json(); } catch (err) { data = {}; }
@@ -83,7 +90,7 @@
     }
 
     if (!response.ok) {
-      const error = new Error(errorText(data, 'Ocurrió un error.'));
+      const error = new Error(errorText(data, 'Algo salió mal en el servidor. Inténtalo de nuevo en unos minutos.'));
       error.status = response.status;
       throw error;
     }
